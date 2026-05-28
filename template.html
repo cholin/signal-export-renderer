@@ -1,0 +1,100 @@
+<html>
+  <head>
+    <style>
+body {
+  font-family: sans-serif;
+}
+h1 {
+  text-align: center;
+}
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.messages {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.msg {
+  max-width: 60%;
+  margin-top: 32px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.incoming {
+  align-self: flex-start;
+}
+
+.outgoing {
+  align-self: flex-end;
+}
+
+.incoming.msg {
+  background: #ececec;
+}
+
+.outgoing.msg {
+  background: #2c7df7;
+  color: #fff;
+}
+
+small {
+  text-align: right;
+}
+    </style>
+  </head>
+  <body>
+    <h1>{{name}}</h1>
+
+    <div class="chat">
+      <div class="messages">
+        {% for message in messages %}
+          {% set direction = 'outgoing' if message.outgoing else 'incoming' %}
+          <div class="msg {{direction}}">
+            {% if message.attachments %}
+              <p>
+              {% for attachment in message.attachments %}
+                {% if attachment.mime.startswith("image") %}
+                <img style="height: 150px" src="../{{attachment.path}}" />
+                {% elif attachment.mime.startswith("audio") %} 
+                <audio controls>
+                  <source src="../{{attachment.path}}"
+                </audio>
+                {% elif attachment.mime.startswith("video") %} 
+                <video controls height="150">
+                  <source src="../{{attachment.path}}"
+                </video>
+                {% else %}
+                Unsupported {{ attachment.mime }}
+                {% endif %}
+              {% endfor %}
+              </p>
+            {% endif %}
+            {% if message.text %}
+              {{ message.text }}
+            {% endif %}
+            <small>{{ message.date }}</small>
+          </div>
+          <div class="{{direction}}">
+          {% for reaction in message.reactions %}
+            <span title="{{ reaction.author.name }}">
+              {{ reaction.emoji }}
+            </span>
+          {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </body>
+</html>
